@@ -1,18 +1,12 @@
-# Ryan Neil Verghese — Engineering, research and credentials
+# Ryan Neil Verghese — engineering portfolio
 
-Personal portfolio for LinkedIn, academic applications and professional networking.
+Public evidence-led portfolio at https://rv-crtl.github.io/.
 
-**Website:** https://rv-crtl.github.io/
+## Build
+Python 3, no packages or framework required. Run `python build.py` to regenerate `index.html`. The maintainable content register is in `build.py`, presentation in `style.css`, and search, category filters, mobile navigation, printing and restrained motion in `app.js`.
 
-## Contents
-- Engineering project and research index with public evidence links and explicit qualification limits.
-- Searchable register of qualifications, awards, training, professional development and platform achievements.
-- Experience, service, publications and technical capabilities.
+The three local PCB CAD renders in `assets/` are from the owner's public December 2026 PCBWay design releases, linked beside every render. These represent designs, not manufactured or certified products.
 
-## Maintenance
-`index.html` is the static, responsive public site. No server, framework, external JavaScript or credentials are required. Edit the structured records or template in `build.py` then run `python build.py` from the repository root and commit the regenerated HTML. GitHub Pages serves the main branch root. The site also works by opening `index.html` locally.
+The register separates documented achievement, author-reported submissions, preprints, published papers, simulation and hardware verification. Records may overlap (for example, individual research packages are part of the larger research programme). Private transcripts, certificate identifiers, legal/medical details, pseudonymous profile identifiers and review-gated work are not published. Qualifying evidence can be supplied privately where appropriate.
 
-## Evidence and privacy policy
-Only publish information suitable for public professional networking. Do not upload raw transcripts, certificate scans, government records, candidate identifiers, dates of birth, private contact information, credential tokens or unpublished material without explicit review. Link to publisher records or already-public repositories. Distinguish awarded qualifications, historical training, reported submissions, prototype tests, design targets and certified/qualified systems. Maintain dated evidence labels; don't convert pending applications or course opportunities into completed credentials.
-
-Last consolidated: 26 December 2026.
+GitHub Pages serves the static root of the main branch. No build dependency or external image request is required.
