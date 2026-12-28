@@ -142,3 +142,10 @@ a{color:inherit;text-decoration:none}button,input{font:inherit}button{cursor:poi
 @media(prefers-reduced-motion:reduce){.hero-content,.results.reveal .grade-track i{animation:none!important}.paper-stack,.resume-dossier:hover .paper-stack{transform:none}.feature:hover,.milestone:hover,.skill:hover,.network-links>a:hover,.more-button:hover{transform:none}}
 @media print{.reading-progress,#back-top,.more-row,.resume-section,.contact-section,#resume-dialog{display:none!important}.resume-actions{display:none}.hero{padding:15px 0}.hero-content{animation:none}}
 body:has(#resume-dialog[open]){overflow:hidden}
+/* A filter on the transform-style container flattens CSS 3D faces in Chromium.
+   Keep depth on the shell and the face shadows separate. */
+.css-board{filter:none}
+.board-face{backface-visibility:hidden;-webkit-backface-visibility:hidden;filter:drop-shadow(0 7px 6px #05081055)}
+.button.ghost{background:transparent}
+.button.ghost:hover{background:#ffffff15}
+.css-board[data-side="front"] .board-face.rear,.css-board[data-side="rear"] .board-face.front{visibility:hidden}

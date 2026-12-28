@@ -78,7 +78,7 @@
   if(auto&&!drag){phase+=dt;targetYaw=baseYaw+Math.sin(phase*.68)*.32;targetPitch=clamp(basePitch+Math.sin(phase*.52)*.095,-1.12,1.12)}
   const k=reduced.matches?1:1-Math.exp(-Math.max(dt,.016)*13);
   yaw+=(targetYaw-yaw)*k;pitch+=(targetPitch-pitch)*k;zoom+=(targetZoom-zoom)*k;
-  if(draw)draw();else fallback.style.transform="rotateY("+yaw+"rad) rotateX("+pitch+"rad) scale("+zoom+")";
+  if(draw)draw();else {fallback.style.transform="rotateY("+yaw+"rad) rotateX("+pitch+"rad) scale("+zoom+")";fallback.dataset.side=Math.cos(yaw)*Math.cos(pitch)>=0?"front":"rear"}
   if(visible&&!document.hidden&&(auto||Math.abs(yaw-targetYaw)+Math.abs(pitch-targetPitch)+Math.abs(zoom-targetZoom)>.003))request()
  }
  function request(){if(!frame&&visible&&!document.hidden)frame=requestAnimationFrame(render)}
@@ -97,7 +97,7 @@
  stage.addEventListener("pointermove",e=>{if(!drag||e.pointerId!==drag.id)return;targetYaw+=(e.clientX-drag.x)*.012;targetPitch=clamp(targetPitch+(e.clientY-drag.y)*.011,-1.25,1.25);drag.x=e.clientX;drag.y=e.clientY;request()});
  function end(){drag=null;stage.classList.remove("dragging")}
  stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",end);stage.addEventListener("lostpointercapture",end);
- stage.addEventListener("keydown",e=>{let yes=true;stop();switch(e.key){case "ArrowLeft":targetYaw-=.23;break;case "ArrowRight":targetYaw+=.23;break;case "ArrowUp":targetPitch=clamp(targetPitch-.16,-1.25,1.25);break;case "ArrowDown":targetPitch=clamp(targetPitch+.16,-1.25,1.25);break;case "+":case "=":action("in");break;case "-":action("out");break;case "Home":action("reset");break;default:yes=false}if(yes){e.preventDefault();request()}});
+ stage.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","+","=","-","Home"].includes(e.key))return;let yes=true;stop();switch(e.key){case "ArrowLeft":targetYaw-=.23;break;case "ArrowRight":targetYaw+=.23;break;case "ArrowUp":targetPitch=clamp(targetPitch-.16,-1.25,1.25);break;case "ArrowDown":targetPitch=clamp(targetPitch+.16,-1.25,1.25);break;case "+":case "=":action("in");break;case "-":action("out");break;case "Home":action("reset");break;default:yes=false}if(yes){e.preventDefault();request()}});
  if("IntersectionObserver" in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(visible){previous=0;request()}},{rootMargin:"100px"}).observe(stage);
  if("ResizeObserver" in window)new ResizeObserver(request).observe(stage);else window.addEventListener("resize",request);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){previous=0;request()}});
