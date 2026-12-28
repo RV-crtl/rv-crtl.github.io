@@ -2,7 +2,7 @@
 const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
 document.querySelectorAll("[data-filter]").forEach(group=>{
  const kind=group.dataset.filter,list=document.getElementById(kind+"-list"),items=[...list.querySelectorAll(".record")],input=group.querySelector("input"),buttons=[...group.querySelectorAll("button")],count=group.querySelector(".filter-count"),empty=document.querySelector('[data-empty="'+kind+'"]'),more=document.querySelector('[data-more="'+kind+'"]');
- const limit=kind==="projects"?9:7;
+ const limit=kind==="projects"?6:6;
  let category="All",expanded=false;
  function update(){
   const words=input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
@@ -30,7 +30,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.conta
 document.querySelector("#print").addEventListener("click",()=>window.print());
 if("IntersectionObserver" in window&&!reducedMotion.matches){
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("reveal");observer.unobserve(entry.target)}}),{threshold:.08});
- document.querySelectorAll(".milestone,.feature,.paper,.degree-card,.results,.timeline-content,.resume-copy,.resume-dossier,.contact-card").forEach(el=>observer.observe(el));
+ document.querySelectorAll(".paper,.project,.timeline-content,.resume-copy,.resume-dossier,.contact-card").forEach(el=>observer.observe(el));
 }
 // Reading progress, current navigation section and accessible back-to-top control.
 const progress=document.querySelector(".reading-progress i"),back=document.querySelector("#back-top"),anchors=[...nav.querySelectorAll('a[href^="#"]')].map(a=>({a,section:document.querySelector(a.getAttribute("href"))})).filter(x=>x.section);
