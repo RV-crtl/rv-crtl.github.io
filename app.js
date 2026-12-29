@@ -7,6 +7,7 @@ document.querySelectorAll("[data-filter]").forEach(group=>{
  function update(){
   const words=input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const unfiltered=category==="All"&&words.length===0;
+  if(kind==="projects")list.dataset.featured=String(unfiltered);
   let matches=0,shown=0;
   for(const item of items){
    const match=(category==="All"||category===item.dataset.category)&&words.every(word=>item.dataset.search.toLocaleLowerCase().includes(word));
@@ -30,7 +31,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.conta
 document.querySelector("#print").addEventListener("click",()=>window.print());
 if("IntersectionObserver" in window&&!reducedMotion.matches){
  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("reveal");observer.unobserve(entry.target)}}),{threshold:.08});
- document.querySelectorAll(".paper,.project,.timeline-content,.resume-copy,.resume-dossier,.contact-card").forEach(el=>observer.observe(el));
+ document.querySelectorAll(".paper,.project,.timeline-content,.credential,.resume-copy,.resume-dossier,.contact-card").forEach(el=>observer.observe(el));
 }
 // Reading progress, current navigation section and accessible back-to-top control.
 const progress=document.querySelector(".reading-progress i"),back=document.querySelector("#back-top"),anchors=[...nav.querySelectorAll('a[href^="#"]')].map(a=>({a,section:document.querySelector(a.getAttribute("href"))})).filter(x=>x.section);
@@ -79,3 +80,92 @@ if("IntersectionObserver" in window){
 }
 const copy=document.querySelector("#copy-link"),copyStatus=document.querySelector("#copy-status");
 copy.addEventListener("click",async()=>{const url="https://rv-crtl.github.io/";try{await navigator.clipboard.writeText(url);copyStatus.textContent="Portfolio link copied."}catch(e){copyStatus.textContent="Portfolio URL: "+url}});
+
+// Gallery vs. compact archive index; both use the same existing filters and records.
+const archive=document.querySelector("#projects-list"),galleryButtons=[...document.querySelectorAll("[data-gallery-view]")];
+galleryButtons.forEach(btn=>btn.addEventListener("click",()=>{
+ archive.dataset.view=btn.dataset.galleryView;
+ galleryButtons.forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));
+}));
+const projectRecords=[...archive.querySelectorAll(".project")];
+projectRecords.forEach(card=>{
+ card.addEventListener("pointermove",e=>{if(e.pointerType==="touch"||reducedMotion.matches)return;const r=card.getBoundingClientRect();card.style.setProperty("--mx",((e.clientX-r.left)/r.width*100).toFixed(0)+"%");card.style.setProperty("--my",((e.clientY-r.top)/r.height*100).toFixed(0)+"%")},{passive:true});
+});
+const projectDialog=document.querySelector("#project-dialog"),projectVisual=document.querySelector("#detail-visual"),projectMeta=document.querySelector("#detail-meta"),projectTitle=document.querySelector("#detail-title"),projectDesc=document.querySelector("#detail-description"),projectSources=document.querySelector("#detail-sources"),projectPrev=document.querySelector("#detail-prev"),projectNext=document.querySelector("#detail-next");
+let projectIndex=0,projectTrigger=null;
+function buildProject(idx){
+ projectIndex=Math.max(0,Math.min(projectRecords.length-1,idx));
+ const card=projectRecords[projectIndex],original=card.querySelector(".project-visual"),pic=original.querySelector("img"),art=original.querySelector("canvas");
+ projectTitle.textContent=card.querySelector("h3").textContent;
+ projectDesc.textContent=card.querySelector(".project-body>p").textContent;
+ projectMeta.replaceChildren(...[...card.querySelector(".project-top").children].map(e=>e.cloneNode(true)));
+ projectVisual.replaceChildren();
+ if(pic){
+  const img=document.createElement("img");img.src=pic.getAttribute("src");img.alt=pic.alt;img.width=Number(pic.getAttribute("width"))||546;img.height=Number(pic.getAttribute("height"))||390;projectVisual.append(img);
+  const tag=document.createElement("span");tag.className="detail-cad";tag.textContent="CAD render";projectVisual.append(tag);
+ }else if(art){
+  const canvas=document.createElement("canvas");canvas.width=art.width;canvas.height=art.height;canvas.setAttribute("aria-hidden","true");canvas.getContext("2d").drawImage(art,0,0);projectVisual.append(canvas);
+ }
+ projectSources.replaceChildren(...[...card.querySelectorAll(".sources a")].map(a=>a.cloneNode(true)));
+ projectPrev.disabled=projectIndex===0;projectNext.disabled=projectIndex===projectRecords.length-1;
+}
+function openProject(idx,trigger){
+ projectTrigger=trigger||document.querySelector("#search-open");
+ buildProject(idx);
+ if(!projectDialog.open)projectDialog.showModal();
+ projectDialog.querySelector("[data-close-dialog]").focus();
+}
+document.querySelectorAll("[data-project-open]").forEach(b=>b.addEventListener("click",()=>openProject(Number(b.dataset.projectOpen),b)));
+projectPrev.addEventListener("click",()=>buildProject(projectIndex-1));
+projectNext.addEventListener("click",()=>buildProject(projectIndex+1));
+projectDialog.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();buildProject(projectIndex-1)}else if(e.key==="ArrowRight"){e.preventDefault();buildProject(projectIndex+1)}});
+projectDialog.addEventListener("close",()=>projectTrigger?.focus({preventScroll:true}));
+
+// Search over the existing public DOM. No third-party service, tracking or hidden content.
+const searchDialog=document.querySelector("#portfolio-search"),searchInput=document.querySelector("#global-search"),searchList=document.querySelector("#global-results"),searchOpen=document.querySelector("#search-open");
+let searchTrigger=null,selectedSearch=0,searchActions=[];
+const sectionEntries=[...nav.querySelectorAll("a[href^='#']")].map(a=>({title:a.textContent.replace("↗","").trim(),type:"Section",target:document.querySelector(a.getAttribute("href"))}));
+const records=[
+ ...projectRecords.map((card,i)=>({title:card.querySelector("h3").textContent,type:"Project",hay:card.dataset.search,project:i,target:card})),
+ ...[...document.querySelectorAll(".paper")].map(card=>({title:card.querySelector("h3").textContent,type:"Publication",hay:card.innerText,target:card})),
+ ...[...document.querySelectorAll(".credential")].map(card=>({title:card.querySelector("h3").textContent,type:"Credential",hay:card.dataset.search,target:card})),
+ ...[...document.querySelectorAll(".timeline-item")].map(card=>({title:card.querySelector("h3").textContent,type:"Experience",hay:card.textContent,target:card})),
+ ...sectionEntries
+];
+function showSearchResults(){
+ const q=searchInput.value.trim().toLocaleLowerCase(),words=q.split(/\s+/).filter(Boolean);
+ const entries=q?records.map(r=>({r,score:(r.title.toLocaleLowerCase().startsWith(q)?3:0)+(r.title.toLocaleLowerCase().includes(q)?2:0)+(r.type.toLowerCase()===q?2:0)})).filter(({r})=>words.every(w=>(r.title+" "+r.type+" "+(r.hay||"")).toLocaleLowerCase().includes(w))).sort((a,b)=>b.score-a.score).map(x=>x.r).slice(0,12):sectionEntries;
+ searchList.replaceChildren();searchActions=entries;selectedSearch=0;
+ if(!entries.length){const p=document.createElement("p");p.className="search-empty";p.textContent="No matching records.";searchList.append(p);return}
+ entries.forEach((entry,i)=>{const b=document.createElement("button"),title=document.createElement("span"),type=document.createElement("span");b.type="button";b.className="search-result"+(i===0?" selected":"");title.textContent=entry.title;type.textContent=entry.type+" ↗";b.append(title,type);b.addEventListener("click",()=>activateSearch(entry));searchList.append(b)});
+}
+function activateSearch(entry){
+ searchDialog.close();
+ if(entry.project!==undefined){openProject(entry.project,searchTrigger);return}
+ if(entry.type==="Credential"){
+  const filter=document.querySelector('[data-filter="credentials"]');filter.querySelector('button[data-value="All"]').click();
+  const input=filter.querySelector("input");input.value=entry.title;input.dispatchEvent(new Event("input",{bubbles:true}));
+ }
+ const target=entry.target;if(!target)return;
+ target.classList.remove("record-highlight");requestAnimationFrame(()=>{
+  target.classList.add("record-highlight");target.setAttribute("tabindex","-1");target.focus({preventScroll:true});
+  target.scrollIntoView({block:"start",behavior:reducedMotion.matches?"instant":"smooth"});
+ });
+}
+function openSearch(trigger){
+ if(projectDialog.open||dialog.open)return;
+ searchTrigger=trigger||searchOpen;closeMenu();searchInput.value="";showSearchResults();if(!searchDialog.open)searchDialog.showModal();searchInput.focus();
+}
+searchOpen.addEventListener("click",()=>openSearch(searchOpen));
+searchInput.addEventListener("input",showSearchResults);
+searchDialog.addEventListener("keydown",e=>{
+ if(!searchActions.length)return;
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+  e.preventDefault();selectedSearch=(selectedSearch+(e.key==="ArrowDown"?1:-1)+searchActions.length)%searchActions.length;
+  const children=[...searchList.querySelectorAll(".search-result")];children.forEach((b,i)=>b.classList.toggle("selected",i===selectedSearch));children[selectedSearch]?.scrollIntoView({block:"nearest"});
+ }else if(e.key==="Enter"&&e.target===searchInput){e.preventDefault();activateSearch(searchActions[selectedSearch])}
+});
+searchDialog.addEventListener("close",()=>{if(!projectDialog.open&&!dialog.open)searchTrigger?.focus({preventScroll:true})});
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"&&!projectDialog.open&&!dialog.open){e.preventDefault();openSearch(document.activeElement)}});
+document.querySelectorAll("[data-close-dialog]").forEach(b=>b.addEventListener("click",()=>b.closest("dialog").close()));
+[searchDialog,projectDialog].forEach(d=>d.addEventListener("click",e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));

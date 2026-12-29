@@ -1,7 +1,8 @@
 # Ryan Verghese — engineering portfolio
 
-Static GitHub Pages site. Run `python build.py` to regenerate `index.html`.
-The content is curated against the public, redacted résumé. Do not restore withheld details.
-`motion.js` renders original mathematical artwork, not research data or product models.
-Motion pauses outside the viewport and when the tab is hidden, supports a manual pause, and honours reduced-motion preferences.
-No external JavaScript, fonts, analytics or asset dependencies.
+Static GitHub Pages website. Run `python build.py` to regenerate `index.html`.
+
+Only public-facing records and flattened redacted résumé pages are included; never restore withheld details.
+The hero uses original generated concept artwork (`assets/signal-sculpture.webp`), not a real device or research result. Category motifs are deterministic decorative illustrations. Motion is optional and pauses off-screen or in background tabs.
+
+The gallery/index, project detail browser and keyboard-accessible portfolio search work entirely client-side without third-party scripts, tracking, fonts or services.
