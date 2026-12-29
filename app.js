@@ -49,7 +49,13 @@ const dialog=document.querySelector("#resume-dialog"),zoomButton=document.queryS
 let page=1,lastTrigger=null;
 const images=[...document.querySelectorAll("[data-resume-image]")],counts=[...document.querySelectorAll("[data-resume-count]")],previous=[...document.querySelectorAll("[data-resume-prev]")],next=[...document.querySelectorAll("[data-resume-next]")];
 function updatePage(p){
- page=Math.max(1,Math.min(2,p));images.forEach(img=>{img.src="assets/resume-page-"+page+".webp";img.alt="Redacted résumé, page "+page+" of 2"});
+ const previousPage=page;
+ page=Math.max(1,Math.min(2,p));images.forEach(img=>{
+  img.src="assets/resume-page-"+page+".webp";img.alt="Redacted résumé, page "+page+" of 2";
+  if(page!==previousPage&&!reducedMotion.matches&&!document.documentElement.classList.contains("motion-paused")&&img.animate){
+   img.animate([{opacity:.4,transform:"translateX("+(page>previousPage?8:-8)+"px)"},{opacity:1,transform:"translateX(0)"}],{duration:260,easing:"cubic-bezier(.2,.8,.2,1)"});
+  }
+ });
  counts.forEach(x=>x.textContent="Page "+page+" / 2");previous.forEach(b=>b.disabled=page===1);next.forEach(b=>b.disabled=page===2);dialogScroll.scrollTo({top:0,left:0,behavior:"instant"});
 }
 function resetZoom(){dialog.dataset.zoomed="false";zoomButton.textContent="Zoom in";zoomButton.setAttribute("aria-pressed","false")}
@@ -66,5 +72,10 @@ dialog.addEventListener("close",()=>{resetZoom();lastTrigger?.focus({preventScro
 dialog.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();updatePage(page+1)}if(e.key==="ArrowLeft"){e.preventDefault();updatePage(page-1)}});
 zoomButton.addEventListener("click",()=>{const zoomed=dialog.dataset.zoomed==="true";dialog.dataset.zoomed=String(!zoomed);zoomButton.setAttribute("aria-pressed",String(!zoomed));zoomButton.textContent=zoomed?"Zoom in":"Fit page";if(zoomed)dialogScroll.scrollTo({top:0,left:0,behavior:"instant"})});
 updatePage(1);
+// Warm the second page when the preview is near the viewport, without delaying the homepage.
+if("IntersectionObserver" in window){
+ const preload=new IntersectionObserver(entries=>{if(entries[0].isIntersecting){const image=new Image();image.src="assets/resume-page-2.webp";preload.disconnect()}},{rootMargin:"240px"});
+ preload.observe(document.querySelector("#resume"));
+}
 const copy=document.querySelector("#copy-link"),copyStatus=document.querySelector("#copy-status");
 copy.addEventListener("click",async()=>{const url="https://rv-crtl.github.io/";try{await navigator.clipboard.writeText(url);copyStatus.textContent="Portfolio link copied."}catch(e){copyStatus.textContent="Portfolio URL: "+url}});
